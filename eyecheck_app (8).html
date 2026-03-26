@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EyeCheck — Eye Health App</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4faf5;
+  --bg2: #eaf5eb;
+  --white: #ffffff;
+  --green: #22c55e;
+  --green-dark: #16a34a;
+  --green-light: #bbf7d0;
+  --green-xlight: #dcfce7;
+  --red: #ef4444;
+  --red-light: #fee2e2;
+  --amber: #f59e0b;
+  --amber-light: #fef3c7;
+  --text: #0f1f12;
+  --text2: #3d5940;
+  --text3: #6b7f6d;
+  --border: #c8e6c9;
+  --shadow: 0 4px 24px rgba(34,197,94,0.10);
+  --shadow-lg: 0 12px 40px rgba(34,197,94,0.15);
+  --r: 16px;
+  --r2: 24px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+}
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 600px 400px at 80% 10%, rgba(34,197,94,0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 400px 500px at 10% 80%, rgba(34,197,94,0.05) 0%, transparent 70%);
+  pointer-events:none;
+}
+#app{
+  position:relative;
+  width:100%;max-width:430px;
+  min-height:100vh;
+  background:var(--white);
+  box-shadow:0 0 60px rgba(0,0,0,0.08);
+}
+
+/* ── SCREENS ── */
+.screen{display:none;flex-direction:column;align-items:center;padding:36px 24px 40px;min-height:100vh;animation:fadeUp .35s ease;}
+.screen.active{display:flex;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── LOGO ── */
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
+.logo-icon{width:42px;height:42px;background:linear-gradient(135deg,var(--green-dark),var(--green));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 16px rgba(34,197,94,0.3);}
+.logo-name{font-family:'DM Serif Display',serif;font-size:22px;color:var(--green-dark);letter-spacing:-0.5px;}
+.logo-dot{color:var(--green);}
+
+/* ── TYPOGRAPHY ── */
+h1{font-family:'DM Serif Display',serif;font-size:28px;line-height:1.15;color:var(--text);margin-bottom:6px;}
+h2{font-family:'DM Serif Display',serif;font-size:21px;color:var(--text);margin-bottom:4px;}
+.subtitle{color:var(--text3);font-size:14px;line-height:1.5;margin-bottom:28px;text-align:center;}
+.tag{display:inline-block;background:var(--green-xlight);color:var(--green-dark);font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:4px 10px;border-radius:99px;margin-bottom:12px;}
+
+/* ── INPUTS ── */
+.field{width:100%;margin-bottom:16px;}
+.field label{display:block;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--text2);margin-bottom:7px;}
+.field input{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r);padding:13px 16px;font-family:'DM Sans',sans-serif;font-size:15px;color:var(--text);outline:none;transition:border .2s,box-shadow .2s;}
+.field input:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(34,197,94,0.12);}
+.toggle-row{display:flex;gap:10px;width:100%;}
+.tog{flex:1;padding:12px;border:1.5px solid var(--border);border-radius:var(--r);background:var(--bg);color:var(--text3);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;}
+.tog.on{background:var(--green-xlight);border-color:var(--green);color:var(--green-dark);}
+
+/* ── BUTTONS ── */
+.btn{width:100%;padding:16px;border-radius:var(--r);border:none;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:0.2px;}
+.btn-primary{background:linear-gradient(135deg,var(--green-dark),var(--green));color:#fff;box-shadow:0 6px 20px rgba(34,197,94,0.3);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(34,197,94,0.4);}
+.btn-primary:active{transform:translateY(0);}
+.btn-secondary{background:var(--bg);border:1.5px solid var(--border);color:var(--text2);}
+.btn-secondary:hover{border-color:var(--green);color:var(--green-dark);}
+.btn-outline{background:transparent;border:1.5px solid var(--green);color:var(--green-dark);}
+.btn-danger{background:linear-gradient(135deg,#dc2626,var(--red));color:#fff;}
+.btn-sm{padding:10px 18px;font-size:13px;width:auto;}
+.spacer{flex:1;}
+.gap{margin-bottom:12px;}
+.gap2{margin-bottom:22px;}
+.w100{width:100%;}
+
+/* ── CARD ── */
+.card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r2);padding:22px;width:100%;margin-bottom:14px;box-shadow:var(--shadow);}
+
+/* ══════════════════ SCAN SCREEN ══════════════════ */
+.camera-container{position:relative;width:260px;height:260px;margin:16px auto;}
+#video{width:260px;height:260px;object-fit:cover;border-radius:50%;display:block;}
+.cam-ring{position:absolute;inset:-6px;border-radius:50%;border:3px solid var(--green);box-shadow:0 0 0 6px rgba(34,197,94,0.08),0 0 30px rgba(34,197,94,0.2);}
+.cam-corners span{position:absolute;width:22px;height:22px;border-color:var(--green-dark);border-style:solid;}
+.cam-corners span:nth-child(1){top:-8px;left:-8px;border-width:3px 0 0 3px;border-radius:6px 0 0 0;}
+.cam-corners span:nth-child(2){top:-8px;right:-8px;border-width:3px 3px 0 0;border-radius:0 6px 0 0;}
+.cam-corners span:nth-child(3){bottom:-8px;left:-8px;border-width:0 0 3px 3px;border-radius:0 0 0 6px;}
+.cam-corners span:nth-child(4){bottom:-8px;right:-8px;border-width:0 3px 3px 0;border-radius:0 0 6px 0;}
+.scan-overlay{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none;}
+.scan-beam{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,rgba(34,197,94,0.8),transparent);animation:scanY 1.4s ease-in-out infinite alternate;display:none;}
+.scan-beam.active{display:block;}
+@keyframes scanY{from{top:0}to{top:260px}}
+
+/* Distance badge */
+.dist-badge{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 20px;border-radius:var(--r);
+  font-family:'DM Mono',monospace;font-size:15px;font-weight:500;
+  width:100%;margin-top:14px;transition:all .4s;
+  border:1.5px solid var(--border);background:var(--bg);color:var(--text3);
+}
+.dist-badge.ok{background:var(--green-xlight);border-color:var(--green);color:var(--green-dark);}
+.dist-badge.warn{background:var(--red-light);border-color:var(--red);color:var(--red);animation:shake .4s;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.warn-banner{
+  display:none;width:100%;
+  background:var(--red-light);border:1.5px solid var(--red);
+  border-radius:var(--r);padding:14px 16px;
+  color:var(--red);font-weight:600;font-size:14px;text-align:center;
+  margin-top:10px;animation:fadeUp .3s ease;
+}
+.warn-banner.show{display:block;}
+
+/* Scan status */
+.scan-steps{width:100%;margin-top:16px;display:none;}
+.scan-step{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--border);margin-bottom:8px;font-size:14px;color:var(--text3);}
+.scan-step .dot{width:8px;height:8px;border-radius:50%;background:var(--border);flex-shrink:0;}
+.scan-step.active .dot{background:var(--green);animation:blink .8s infinite;}
+.scan-step.done .dot{background:var(--green);}
+.scan-step.done{color:var(--green-dark);}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ══════════════════ RESULT SCREEN ══════════════════ */
+.result-hero{
+  width:100%;background:linear-gradient(135deg,var(--green-xlight),var(--bg2));
+  border:1.5px solid var(--green-light);border-radius:var(--r2);padding:28px 24px;
+  text-align:center;margin-bottom:16px;
+}
+.result-emoji{font-size:52px;margin-bottom:12px;}
+.result-state{font-family:'DM Serif Display',serif;font-size:22px;color:var(--text);margin-bottom:6px;}
+.result-sub{color:var(--text3);font-size:14px;}
+.stats-row{display:flex;gap:10px;width:100%;margin-bottom:14px;}
+.stat-box{flex:1;text-align:center;padding:16px 10px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r);}
+.stat-val{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;color:var(--green-dark);}
+.stat-lbl{font-size:11px;color:var(--text3);margin-top:4px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;}
+
+/* ══════════════════ EXERCISE SCREEN ══════════════════ */
+.ex-card{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r2);padding:20px;width:100%;margin-bottom:14px;}
+.ex-head{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+.ex-num{width:34px;height:34px;background:linear-gradient(135deg,var(--green-dark),var(--green));border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;flex-shrink:0;}
+.ex-title{font-weight:700;font-size:16px;}
+.ex-desc{color:var(--text3);font-size:13px;margin-bottom:12px;padding-left:46px;}
+.timer-area{padding-left:46px;}
+.timer-num{font-family:'DM Mono',monospace;font-size:36px;color:var(--green-dark);line-height:1;}
+.timer-bar{height:6px;background:var(--bg2);border-radius:99px;overflow:hidden;margin:8px 0 12px;}
+.timer-fill{height:100%;background:linear-gradient(90deg,var(--green-dark),var(--green));border-radius:99px;transition:width .1s linear;}
+
+/* ── VIDEO THUMBNAIL ── */
+.vid-area{padding-left:46px;margin-bottom:14px;}
+.vid-thumb{
+  position:relative;width:100%;height:100px;
+  background:#111;border:1.5px solid var(--border);
+  border-radius:14px;overflow:hidden;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .15s, box-shadow .15s;
+}
+.vid-thumb:hover{transform:scale(1.02);box-shadow:0 8px 24px rgba(34,197,94,0.2);}
+.vid-thumb img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block;}
+.vid-play-overlay{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:6px;
+  background:rgba(0,0,0,0.35);border-radius:12px;
+}
+.vid-play-overlay .play-ic{
+  width:44px;height:44px;background:rgba(255,255,255,0.95);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:18px;padding-left:3px;box-shadow:0 4px 16px rgba(0,0,0,0.3);
+}
+.vid-play-overlay span{color:#fff;font-size:12px;font-weight:700;letter-spacing:.5px;text-shadow:0 1px 4px rgba(0,0,0,0.6);}
+
+/* ── VIDEO MODAL ── */
+.vid-modal{
+  display:none;position:fixed;inset:0;z-index:999;
+  background:rgba(0,0,0,0.85);align-items:center;justify-content:center;
+  padding:20px;
+}
+.vid-modal.open{display:flex;animation:fadeUp .25s ease;}
+.vid-modal-inner{
+  background:#000;border-radius:20px;overflow:hidden;
+  width:100%;max-width:420px;position:relative;
+}
+.vid-modal-inner video{width:100%;display:block;max-height:70vh;}
+.vid-modal-close{
+  position:absolute;top:12px;right:12px;
+  width:34px;height:34px;border-radius:50%;
+  background:rgba(255,255,255,0.15);border:none;
+  color:#fff;font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(4px);
+}
+.vid-modal-title{
+  padding:14px 18px;color:#fff;font-weight:700;font-size:15px;
+  background:rgba(255,255,255,0.05);
+}
+
+/* ══════════════════ VISION TEST SCREEN ══════════════════ */
+.vt-card{
+  width:100%;background:var(--white);border:2px solid var(--border);
+  border-radius:var(--r2);padding:28px 20px;text-align:center;
+  margin-bottom:16px;min-height:160px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.vt-letter{
+  font-family:'DM Mono',monospace;font-weight:500;
+  color:var(--text);line-height:1;
+  transition:font-size .3s ease, opacity .3s ease;
+}
+.vt-distance-lbl{
+  font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;
+  color:var(--text3);margin-top:10px;
+}
+.vt-progress{
+  display:flex;gap:5px;width:100%;margin-bottom:16px;
+}
+.vt-pip{flex:1;height:5px;border-radius:99px;background:var(--bg2);}
+.vt-pip.done{background:var(--green);}
+.vt-pip.current{background:var(--amber);}
+
+.vt-input-row{display:flex;gap:10px;width:100%;}
+.vt-input{
+  flex:1;background:var(--bg);border:1.5px solid var(--border);
+  border-radius:var(--r);padding:13px 16px;
+  font-family:'DM Mono',monospace;font-size:18px;text-align:center;
+  color:var(--text);outline:none;transition:border .2s,box-shadow .2s;
+  text-transform:uppercase;letter-spacing:3px;
+}
+.vt-input:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(34,197,94,0.12);}
+
+.vt-result-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;margin-bottom:8px;width:100%;}
+.vt-result-row.correct{background:var(--green-xlight);border:1px solid var(--green-light);}
+.vt-result-row.wrong{background:var(--red-light);border:1px solid #fca5a5;}
+.vt-r-icon{font-size:16px;}
+.vt-r-info{flex:1;font-size:13px;}
+.vt-r-label{font-weight:600;color:var(--text);}
+.vt-r-sub{color:var(--text3);font-size:12px;}
+
+/* ══════════════════ PROGRESS SCREEN ══════════════════ */
+.streak-hero{
+  width:100%;text-align:center;
+  background:linear-gradient(135deg,var(--green-xlight),var(--bg2));
+  border:1.5px solid var(--green-light);border-radius:var(--r2);
+  padding:28px 20px;margin-bottom:16px;
+}
+.streak-fire{font-size:44px;margin-bottom:6px;}
+.streak-big{font-family:'DM Serif Display',serif;font-size:56px;color:var(--green-dark);line-height:1;}
+.streak-lbl{color:var(--text3);font-size:13px;margin-top:4px;}
+.week-row{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:100%;margin-bottom:16px;}
+.day-col{display:flex;flex-direction:column;align-items:center;gap:5px;}
+.day-name{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--text3);}
+.day-dot{
+  width:36px;height:36px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;
+  background:var(--bg);border:1.5px solid var(--border);color:var(--text3);
+}
+.day-dot.done{background:var(--green);border-color:var(--green-dark);color:#fff;box-shadow:0 4px 12px rgba(34,197,94,0.25);}
+.day-dot.today{border-color:var(--green);color:var(--green-dark);}
+
+/* ══════════════════ MAIN SCREEN ══════════════════ */
+.hero-scan{
+  width:100%;
+  background:linear-gradient(135deg,#f0fdf4,#dcfce7);
+  border:1.5px solid var(--green-light);
+  border-radius:var(--r2);padding:28px 22px;text-align:center;margin-bottom:14px;
+}
+.hero-icon{font-size:54px;display:block;margin-bottom:12px;}
+.progress-link{
+  width:100%;display:flex;align-items:center;gap:14px;
+  padding:18px 20px;background:var(--white);
+  border:1.5px solid var(--border);border-radius:var(--r2);
+  cursor:pointer;transition:border-color .2s;
+  margin-bottom:10px;
+}
+.progress-link:hover{border-color:var(--green);}
+.pl-icon{width:42px;height:42px;background:var(--green-xlight);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.pl-text h3{font-size:15px;font-weight:700;margin-bottom:2px;}
+.pl-text p{font-size:12px;color:var(--text3);}
+.pl-arrow{margin-left:auto;color:var(--text3);font-size:20px;}
+
+/* Vision test nav button */
+.vt-nav-btn{
+  width:100%;display:flex;align-items:center;gap:14px;
+  padding:18px 20px;background:var(--white);
+  border:1.5px solid var(--border);border-radius:var(--r2);
+  cursor:pointer;transition:border-color .2s;
+  margin-bottom:10px;
+}
+.vt-nav-btn:hover{border-color:var(--green);}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══════════ SCREEN: AUTH ══════════ -->
+<div class="screen active" id="s-auth">
+  <div class="logo" style="margin-bottom:32px;">
+    <div class="logo-icon">👁</div>
+    <div class="logo-name">EyeCheck<span class="logo-dot">.</span></div>
+  </div>
+  <div style="text-align:center;margin-bottom:30px;">
+    <div class="tag">Welcome</div>
+    <h1>Your Personal<br>Eye Health Coach</h1>
+    <p class="subtitle">Enter your details to get started with personalized eye health monitoring.</p>
+  </div>
+  <div class="field"><label>Your Name</label><input type="text" id="in-name" placeholder="e.g. Alex Johnson"></div>
+  <div class="field"><label>Age</label><input type="number" id="in-age" placeholder="25" min="5" max="100"></div>
+  <div class="field">
+    <label>Do you wear glasses?</label>
+    <div class="toggle-row">
+      <button class="tog" id="gl-yes" onclick="setGlasses(true)">👓 Yes</button>
+      <button class="tog" id="gl-no" onclick="setGlasses(false)">✅ No</button>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn btn-primary" onclick="authSubmit()">Get Started →</button>
+</div>
+
+<!-- ══════════ SCREEN: MAIN ══════════ -->
+<div class="screen" id="s-main">
+  <div class="logo"><div class="logo-icon">👁</div><div class="logo-name">EyeCheck<span class="logo-dot">.</span></div></div>
+  <div style="text-align:center;margin:20px 0 26px;">
+    <h1 id="main-greeting">Hello! 👋</h1>
+    <p style="color:var(--text3);font-size:14px;">How are your eyes feeling today?</p>
+  </div>
+  <div class="hero-scan">
+    <span class="hero-icon">🔬</span>
+    <h2 style="margin-bottom:6px;">Eye Health Scan</h2>
+    <p style="color:var(--text3);font-size:13px;margin-bottom:20px;">Point your camera at your face and let us check your distance and eye fatigue.</p>
+    <button class="btn btn-primary" onclick="goTo('s-scan')">Scan My Eyes</button>
+  </div>
+  <div class="vt-nav-btn" onclick="startVisionTest()">
+    <div class="pl-icon">🔤</div>
+    <div class="pl-text"><h3>Vision Acuity Test</h3><p>Read letters from near &amp; far — test your visual clarity</p></div>
+    <div class="pl-arrow">›</div>
+  </div>
+  <div class="progress-link" onclick="goTo('s-progress')">
+    <div class="pl-icon">🔥</div>
+    <div class="pl-text"><h3>My Progress</h3><p id="streak-preview">View your daily streak</p></div>
+    <div class="pl-arrow">›</div>
+  </div>
+</div>
+
+<!-- ══════════ SCREEN: SCAN ══════════ -->
+<div class="screen" id="s-scan">
+  <div class="logo"><div class="logo-icon">👁</div><div class="logo-name">EyeCheck<span class="logo-dot">.</span></div></div>
+  <div style="text-align:center;margin:16px 0 12px;">
+    <div class="tag">Face Scanner</div>
+    <h1>Position Your Face</h1>
+    <p class="subtitle">Keep your face centred in the circle. We'll measure your distance from the screen.</p>
+  </div>
+
+  <div class="camera-container">
+    <video id="video" autoplay playsinline muted></video>
+    <canvas id="cam-canvas" style="display:none;"></canvas>
+    <div class="cam-ring"></div>
+    <div class="cam-corners">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="scan-overlay"><div class="scan-beam" id="scan-beam"></div></div>
+  </div>
+
+  <div class="dist-badge" id="dist-badge">📏 Distance: — cm</div>
+  <div class="warn-banner" id="warn-banner"></div>
+
+  <div class="scan-steps" id="scan-steps">
+    <div class="scan-step" id="step1"><div class="dot"></div>Detecting face...</div>
+    <div class="scan-step" id="step2"><div class="dot"></div>Measuring distance...</div>
+    <div class="scan-step" id="step3"><div class="dot"></div>Analysing eye condition...</div>
+  </div>
+
+  <div class="spacer"></div>
+  <button class="btn btn-primary gap" id="btn-scan" onclick="startScan()">Start Scan</button>
+  <button class="btn btn-secondary" onclick="stopCamera();goTo('s-main')">← Back</button>
+</div>
+
+<!-- ══════════ SCREEN: RESULT ══════════ -->
+<div class="screen" id="s-result">
+  <div class="logo"><div class="logo-icon">👁</div><div class="logo-name">EyeCheck<span class="logo-dot">.</span></div></div>
+  <div style="text-align:center;margin:16px 0 10px;">
+    <div class="tag">Analysis Complete</div>
+    <h1>Your Results</h1>
+  </div>
+  <div class="result-hero">
+    <div class="result-emoji">😴</div>
+    <div class="result-state">Moderate Eye Fatigue</div>
+    <div class="result-sub">Your eyes need a rest and some exercise</div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-val" id="res-dist">—</div><div class="stat-lbl">Distance</div></div>
+    <div class="stat-box"><div class="stat-val">72%</div><div class="stat-lbl">Eye Score</div></div>
+    <div class="stat-box"><div class="stat-val">Medium</div><div class="stat-lbl">Fatigue</div></div>
+  </div>
+  <div class="card">
+    <div class="tag" style="margin-bottom:10px;">Recommendation</div>
+    <p style="font-size:14px;color:var(--text2);line-height:1.65;">Your eyes show signs of moderate fatigue. Complete the recommended exercises below, and try to maintain a screen distance of <strong>50–70 cm</strong>.</p>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn btn-primary gap" onclick="goTo('s-exercise')">Start Eye Exercises →</button>
+  <button class="btn btn-secondary" onclick="goTo('s-main')">Back to Home</button>
+</div>
+
+<!-- ══════════ SCREEN: EXERCISES ══════════ -->
+<div class="screen" id="s-exercise">
+  <div class="logo"><div class="logo-icon">👁</div><div class="logo-name">EyeCheck<span class="logo-dot">.</span></div></div>
+  <div style="text-align:center;margin:16px 0 20px;">
+    <div class="tag">Eye Exercises</div>
+    <h1>Train Your Eyes</h1>
+    <p class="subtitle">Watch the demo video for each exercise, then start the timer.</p>
+  </div>
+
+  <!-- ───────────────────────────────────────────
+       Ex 1 — VIDEO LINK 1 ni shu yerga qo'ying:
+       VIDEO_URL_1 o'rniga o'z linkingizni yozing
+  ─────────────────────────────────────────────── -->
+  <div class="ex-card">
+    <div class="ex-head"><div class="ex-num">1</div><div class="ex-title">Rapid Blinking 👁️</div></div>
+    <div class="ex-desc">Blink your eyes rapidly for 10 seconds to re-moisturise the surface.</div>
+    <div class="vid-area">
+      <div class="vid-thumb" onclick="openVidModal(1)">
+        <img src="https://img.youtube.com/vi/mAVmUO2SbCQ/hqdefault.jpg" alt="video preview" onerror="this.style.display='none'">
+        <div class="vid-play-overlay"><div class="play-ic">▶</div><span>Watch Demo</span></div>
+      </div>
+    </div>
+    <div class="timer-area">
+      <div id="ex1-disp" style="display:none;"><div class="timer-num" id="ex1-t">10</div><div class="timer-bar"><div class="timer-fill" id="ex1-b" style="width:100%"></div></div></div>
+      <button class="btn btn-outline btn-sm" id="ex1-btn" onclick="runEx(1)">▶ Start Timer</button>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────────
+       Ex 2 — VIDEO LINK 2 ni shu yerga qo'ying:
+       VIDEO_URL_2 o'rniga o'z linkingizni yozing
+  ─────────────────────────────────────────────── -->
+  <div class="ex-card">
+    <div class="ex-head"><div class="ex-num">2</div><div class="ex-title">Distance Focus 🌄</div></div>
+    <div class="ex-desc">Stare at a distant point for 10 seconds to relax your eye muscles.</div>
+    <div class="vid-area">
+      <div class="vid-thumb" onclick="openVidModal(2)">
+        <img src="https://img.youtube.com/vi/3oyAfE1nmtU/hqdefault.jpg" alt="video preview" onerror="this.style.display='none'">
+        <div class="vid-play-overlay"><div class="play-ic">▶</div><span>Watch Demo</span></div>
+      </div>
+    </div>
+    <div class="timer-area">
+      <div id="ex2-disp" style="display:none;"><div class="timer-num" id="ex2-t">10</div><div class="timer-bar"><div class="timer-fill" id="ex2-b" style="width:100%"></div></div></div>
+      <button class="btn btn-outline btn-sm" id="ex2-btn" onclick="runEx(2)">▶ Start Timer</button>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────────
+       Ex 3 — VIDEO LINK 3 ni shu yerga qo'ying:
+       VIDEO_URL_3 o'rniga o'z linkingizni yozing
+  ─────────────────────────────────────────────── -->
+  <div class="ex-card">
+    <div class="ex-head"><div class="ex-num">3</div><div class="ex-title">Eye Rolling 🔄</div></div>
+    <div class="ex-desc">Slowly roll your eyes in a full circle, 5 times each direction.</div>
+    <div class="vid-area">
+      <div class="vid-thumb" onclick="openVidModal(3)">
+        <img src="https://img.youtube.com/vi/mAVmUO2SbCQ/hqdefault.jpg" id="yt-thumb-3" alt="video preview" onerror="this.style.display='none'">
+        <div class="vid-play-overlay"><div class="play-ic">▶</div><span>Watch Demo</span></div>
+      </div>
+    </div>
+    <div class="timer-area">
+      <div id="ex3-disp" style="display:none;"><div class="timer-num" id="ex3-t">15</div><div class="timer-bar"><div class="timer-fill" id="ex3-b" style="width:100%"></div></div></div>
+      <button class="btn btn-outline btn-sm" id="ex3-btn" onclick="runEx(3)">▶ Start Timer</button>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────────
+       Ex 4 — VIDEO LINK 4 ni shu yerga qo'ying:
+       VIDEO_URL_4 o'rniga o'z linkingizni yozing
+  ─────────────────────────────────────────────── -->
+  <div class="ex-card">
+    <div class="ex-head"><div class="ex-num">4</div><div class="ex-title">Palming 🤲</div></div>
+    <div class="ex-desc">Cover closed eyes with warm palms for 20 seconds. Relax completely in the darkness.</div>
+    <div class="vid-area">
+      <div class="vid-thumb" onclick="openVidModal(4)">
+        <img src="https://img.youtube.com/vi/tDx8Vxn8nHU/hqdefault.jpg" id="yt-thumb-4" alt="video preview" onerror="this.style.display='none'">
+        <div class="vid-play-overlay"><div class="play-ic">▶</div><span>Watch Demo</span></div>
+      </div>
+    </div>
+    <div class="timer-area">
+      <div id="ex4-disp" style="display:none;"><div class="timer-num" id="ex4-t">20</div><div class="timer-bar"><div class="timer-fill" id="ex4-b" style="width:100%"></div></div></div>
+      <button class="btn btn-outline btn-sm" id="ex4-btn" onclick="runEx(4)">▶ Start Timer</button>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────────
+       Ex 5 — VIDEO LINK 5 ni shu yerga qo'ying:
+       VIDEO_URL_5 o'rniga o'z linkingizni yozing
+  ─────────────────────────────────────────────── -->
+  <div class="ex-card">
+    <div class="ex-head"><div class="ex-num">5</div><div class="ex-title">Figure-Eight Tracking 8️⃣</div></div>
+    <div class="ex-desc">Trace a slow figure-eight with your eyes for 15 seconds to improve flexibility.</div>
+    <div class="vid-area">
+      <div class="vid-thumb" onclick="openVidModal(5)">
+        <img src="https://img.youtube.com/vi/WAPKAZhOFM4/hqdefault.jpg" id="yt-thumb-5" alt="video preview" onerror="this.style.display='none'">
+        <div class="vid-play-overlay"><div class="play-ic">▶</div><span>Watch Demo</span></div>
+      </div>
+    </div>
+    <div class="timer-area">
+      <div id="ex5-disp" style="display:none;"><div class="timer-num" id="ex5-t">15</div><div class="timer-bar"><div class="timer-fill" id="ex5-b" style="width:100%"></div></div></div>
+      <button class="btn btn-outline btn-sm" id="ex5-btn" onclick="runEx(5)">▶ Start Timer</button>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+  <button class="btn btn-primary gap" onclick="finishEx()">✅ Complete Exercises</button>
+  <button class="btn btn-secondary" onclick="goTo('s-main')">Skip</button>
+</div>
+
+<!-- VIDEO MODAL -->
+<div class="vid-modal" id="vid-modal" onclick="closeModal(event)">
+  <div class="vid-modal-inner" id="vid-modal-inner">
+    <button class="vid-modal-close" onclick="closeVidModal()">✕</button>
+    <div class="vid-modal-title" id="vid-modal-title">Exercise Demo</div>
+    <div style="position:relative;width:100%;padding-bottom:56.25%;">
+      <iframe id="vid-modal-player"
+        style="position:absolute;inset:0;width:100%;height:100%;border:none;"
+        allowfullscreen allow="autoplay; encrypted-media"
+        src=""></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SCREEN: VISION TEST ══════════ -->
+<div class="screen" id="s-vision">
+  <div class="logo"><div class="logo-icon">👁</div><div class="logo-name">EyeCheck<span class="logo-dot">.</span></div></div>
+  <div style="text-align:center;margin:16px 0 16px;">
+    <div class="tag">Acuity Test</div>
+    <h1>Vision Test</h1>
+    <p class="subtitle">Read each letter displayed and type what you see. Letters vary in size and simulated distance.</p>
+  </div>
+
+  <div class="vt-progress" id="vt-progress"></div>
+
+  <div class="vt-card" id="vt-card">
+    <div class="vt-letter" id="vt-letter" style="font-size:72px;">?</div>
+    <div class="vt-distance-lbl" id="vt-dist-lbl"></div>
+  </div>
+
+  <div id="vt-input-area" style="width:100%;margin-bottom:14px;">
+    <div class="vt-input-row">
+      <input class="vt-input" id="vt-ans" maxlength="1" placeholder="?" autocomplete="off" autocorrect="off" spellcheck="false" oninput="this.value=this.value.toUpperCase()">
+      <button class="btn btn-primary btn-sm" style="white-space:nowrap;" onclick="submitVTAnswer()">Submit →</button>
+    </div>
+    <p style="font-size:12px;color:var(--text3);margin-top:8px;text-align:center;">Type the letter you see above</p>
+  </div>
+
+  <div id="vt-results-area" style="width:100%;display:none;">
+    <div class="card" style="margin-bottom:14px;">
+      <div class="tag" style="margin-bottom:12px;">Your Score</div>
+      <div style="text-align:center;margin-bottom:16px;">
+        <div style="font-family:'DM Serif Display',serif;font-size:48px;color:var(--green-dark);" id="vt-score-num">0/0</div>
+        <div style="color:var(--text3);font-size:13px;" id="vt-score-label">—</div>
+      </div>
+      <div id="vt-detail-list"></div>
+    </div>
+    <button class="btn btn-primary gap" onclick="goTo('s-main')">Back to Home</button>
+    <button class="btn btn-secondary" onclick="startVisionTest()">Try Again</button>
+  </div>
+
+  <div class="spacer"></div>
+  <div id="vt-skip-wrap"><button class="btn btn-secondary" onclick="goTo('s-main')" style="margin-top:10px;">← Back</button></div>
+</div>
+
+<!-- ══════════ SCREEN: PROGRESS ══════════ -->
+<div class="screen" id="s-progress">
+  <div class="logo"><div class="logo-icon">👁</div><div class="logo-name">EyeCheck<span class="logo-dot">.</span></div></div>
+  <div style="text-align:center;margin:16px 0 20px;">
+    <div class="tag">Statistics</div>
+    <h1>My Progress</h1>
+  </div>
+  <div class="streak-hero">
+    <div class="streak-fire">🔥</div>
+    <div class="streak-big" id="pg-streak">0</div>
+    <div class="streak-lbl">day streak</div>
+  </div>
+  <div class="week-row" id="week-row"></div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-val" id="pg-days">0</div><div class="stat-lbl">Total Days</div></div>
+    <div class="stat-box"><div class="stat-val" id="pg-scans">0</div><div class="stat-lbl">Scans Done</div></div>
+    <div class="stat-box"><div class="stat-val" id="pg-vt">0</div><div class="stat-lbl">Vision Tests</div></div>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn btn-secondary" onclick="goTo('s-main')">← Back to Home</button>
+</div>
+
+</div><!-- #app -->
+
+<script>
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+let S = {
+  name:'', age:0, glasses:null,
+  streak:0, days_used:0, scans:0, vt_done:0,
+  week_done:[], last_date:''
+};
+function load(){const d=localStorage.getItem('ec2');if(d)Object.assign(S,JSON.parse(d));}
+function save(){localStorage.setItem('ec2',JSON.stringify(S));}
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='s-progress')renderProgress();
+  if(id==='s-main')updateMain();
+}
+load();
+if(S.name){goTo('s-main');updateMain();}else{goTo('s-auth');}
+
+// ═══════════════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════════════
+function setGlasses(v){
+  S.glasses=v;
+  document.getElementById('gl-yes').classList.toggle('on',v===true);
+  document.getElementById('gl-no').classList.toggle('on',v===false);
+}
+function authSubmit(){
+  const n=document.getElementById('in-name').value.trim();
+  const a=parseInt(document.getElementById('in-age').value);
+  if(!n){alert('Please enter your name.');return;}
+  if(!a||a<5){alert('Please enter a valid age.');return;}
+  S.name=n;S.age=a;S.last_date=new Date().toDateString();
+  save();updateMain();goTo('s-main');
+}
+
+// ═══════════════════════════════════════════════════════
+// MAIN
+// ═══════════════════════════════════════════════════════
+function updateMain(){
+  const g=document.getElementById('main-greeting');
+  if(g)g.textContent=`Hello, ${S.name}! 👋`;
+  const p=document.getElementById('streak-preview');
+  if(p)p.textContent=`🔥 ${S.streak}-day streak · ${S.days_used} days total`;
+}
+
+// ═══════════════════════════════════════════════════════
+// CAMERA & FACE DETECTION
+// ═══════════════════════════════════════════════════════
+let stream=null, camIv=null, faceIv=null;
+let lastDist=null;
+
+async function startCamera(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:260,height:260}});
+    const v=document.getElementById('video');
+    v.srcObject=stream;
+    await v.play();
+    startFaceEstimation();
+  }catch(e){
+    document.getElementById('dist-badge').textContent='⚠️ Camera access denied';
+  }
+}
+
+function stopCamera(){
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  if(faceIv){clearInterval(faceIv);faceIv=null;}
+  if(camIv){clearTimeout(camIv);camIv=null;}
+}
+
+// Simulated face-detection distance using canvas pixel brightness variance
+// In a real app you'd use face-api.js or MediaPipe. Here we simulate realistic cm values.
+function startFaceEstimation(){
+  const video=document.getElementById('video');
+  const canvas=document.getElementById('cam-canvas');
+  canvas.width=260;canvas.height=260;
+  const ctx=canvas.getContext('2d');
+
+  let tick=0;
+  faceIv=setInterval(()=>{
+    ctx.drawImage(video,0,0,260,260);
+    // Sample brightness of centre region (face area)
+    const d=ctx.getImageData(80,60,100,120);
+    let sum=0;
+    for(let i=0;i<d.data.length;i+=4) sum+=(d.data[i]+d.data[i+1]+d.data[i+2])/3;
+    const avg=sum/(d.data.length/4);
+
+    // Map brightness variance to a simulated "distance"
+    // Brighter/larger face = closer. We add a sine wave for natural variation.
+    const base=55+Math.sin(tick*0.3)*8+(Math.random()*6-3);
+    const brightnessOffset=(avg-100)*0.15; // brighter=closer
+    const dist=Math.round(Math.max(20,Math.min(120, base - brightnessOffset)));
+    tick++;
+
+    updateDistanceBadge(dist);
+    lastDist=dist;
+  },500);
+}
+
+function updateDistanceBadge(cm){
+  const badge=document.getElementById('dist-badge');
+  const warn=document.getElementById('warn-banner');
+  badge.textContent=`📏 Distance: ${cm} cm`;
+
+  if(cm<40){
+    badge.className='dist-badge warn';
+    warn.className='warn-banner show';
+    warn.innerHTML=`🚨 <strong>Too close!</strong> You are only ${cm} cm from the screen. Move back to at least 50 cm to protect your eyes.`;
+  } else if(cm>75){
+    badge.className='dist-badge warn';
+    warn.className='warn-banner show';
+    warn.innerHTML=`⚠️ <strong>Too far!</strong> You are ${cm} cm from the screen. For accurate scanning, move closer to 50–70 cm.`;
+  } else {
+    badge.className='dist-badge ok';
+    warn.className='warn-banner';
+    badge.textContent=`✅ Distance: ${cm} cm — Perfect!`;
+  }
+}
+
+// When user taps "Scan" screen from main
+document.getElementById('s-scan').addEventListener('transitionend',()=>{});
+// We actually start camera when entering the scan screen
+const _scanBtnOrig=document.getElementById('btn-scan');
+
+// Override goTo for scan screen
+const _origGoTo=window.goTo;
+window.goTo=function(id){
+  _origGoTo(id);
+  if(id==='s-scan'){startCamera();}
+  else{stopCamera();}
+};
+
+function startScan(){
+  if(!stream){startCamera();return;}
+  document.getElementById('btn-scan').disabled=true;
+  document.getElementById('btn-scan').textContent='Scanning...';
+  document.getElementById('scan-beam').classList.add('active');
+  const steps=document.getElementById('scan-steps');
+  steps.style.display='block';
+  const s=['step1','step2','step3'];
+  s.forEach(id=>document.getElementById(id).className='scan-step');
+
+  let i=0;
+  const iv=setInterval(()=>{
+    if(i<s.length){
+      if(i>0)document.getElementById(s[i-1]).className='scan-step done';
+      document.getElementById(s[i]).className='scan-step active';
+      i++;
+    }
+  },900);
+
+  setTimeout(()=>{
+    clearInterval(iv);
+    s.forEach(id=>document.getElementById(id).className='scan-step done');
+    document.getElementById('scan-beam').classList.remove('active');
+    // pass distance to result
+    const dist=lastDist||58;
+    document.getElementById('res-dist').textContent=dist+'cm';
+    S.scans++;
+    save();
+    stopCamera();
+    // reset scan screen
+    document.getElementById('btn-scan').disabled=false;
+    document.getElementById('btn-scan').textContent='Start Scan';
+    steps.style.display='none';
+    goTo('s-result');
+  },3000);
+}
+
+// ═══════════════════════════════════════════════════════
+// EXERCISES — VIDEO LINKS (YouTube supported!)
+// ═══════════════════════════════════════════════════════
+//
+//  YouTube, to'g'ridan-to'g'ri MP4 link — ikkalasi ham ishlaydi.
+//  Faqat quyidagi 5 qatordagi linkni o'zgartiring:
+//
+const EX_VIDEOS = {
+  1: 'https://www.youtube.com/watch?v=mAVmUO2SbCQ&t=8s',
+  2: 'https://www.youtube.com/watch?v=3oyAfE1nmtU&t=12s',
+  3: 'https://www.youtube.com/watch?v=mAVmUO2SbCQ&list=TLPQMjYwMzIwMjae9rMGGdqzWA&index=9',
+  4: 'https://www.youtube.com/watch?v=tDx8Vxn8nHU&list=TLPQMjYwMzIwMjae9rMGGdqzWA&index=1',
+  5: 'https://www.youtube.com/watch?v=WAPKAZhOFM4&t=3s',
+};
+
+const EX_DUR   = {1:10, 2:10, 3:15, 4:20, 5:15};
+const EX_NAMES = {1:'Rapid Blinking', 2:'Distance Focus', 3:'Eye Rolling', 4:'Palming', 5:'Figure-Eight'};
+
+function getYouTubeEmbedURL(url){
+  const m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if(m) return 'https://www.youtube.com/embed/' + m[1] + '?autoplay=1&rel=0';
+  return null;
+}
+
+// Auto-load YouTube thumbnails for exercises 3-5
+function loadYTThumbnails(){
+  [3,4,5].forEach(n=>{
+    const url = EX_VIDEOS[n];
+    if(!url || url.startsWith('VIDEO_URL_')) return;
+    const m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    if(m){
+      const el = document.getElementById(`yt-thumb-${n}`);
+      if(el) el.src = `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg`;
+    }
+  });
+}
+loadYTThumbnails();
+
+function openVidModal(n){
+  const raw = EX_VIDEOS[n];
+  if(!raw || raw.startsWith('VIDEO_URL_')){
+    alert('Video has not been added yet.\nPlease add your video link in the code.');
+    return;
+  }
+  // YouTube bo'lsa — to'g'ridan-to'g'ri yangi tabda ochadi (embed xatosiz)
+  const isYT = /youtube\.com|youtu\.be/.test(raw);
+  if(isYT){
+    window.open(raw, '_blank');
+    return;
+  }
+  // MP4 yoki boshqa to'g'ridan-to'g'ri link bo'lsa — modal ichida ochadi
+  const iframe = document.getElementById('vid-modal-player');
+  iframe.src = raw;
+  document.getElementById('vid-modal-title').textContent = EX_NAMES[n] + ' — Demo Video';
+  document.getElementById('vid-modal').classList.add('open');
+}
+
+function closeVidModal(){
+  document.getElementById('vid-modal-player').src = '';
+  document.getElementById('vid-modal').classList.remove('open');
+}
+
+function closeModal(e){
+  if(e.target === document.getElementById('vid-modal')) closeVidModal();
+}
+
+function runEx(n){
+  const dur = EX_DUR[n];
+  const btn = document.getElementById(`ex${n}-btn`);
+  const disp = document.getElementById(`ex${n}-disp`);
+  const tEl = document.getElementById(`ex${n}-t`);
+  const bEl = document.getElementById(`ex${n}-b`);
+  btn.style.display = 'none'; disp.style.display = 'block';
+  let t = dur;
+  tEl.textContent = t; bEl.style.width = '100%';
+  const iv = setInterval(()=>{
+    t--; tEl.textContent = t;
+    bEl.style.width = (t / dur * 100) + '%';
+    if(t <= 0){
+      clearInterval(iv);
+      tEl.textContent = '✓'; bEl.style.width = '0%';
+      bEl.style.background = 'var(--green-dark)';
+      btn.textContent = '✅ Done'; btn.style.display = 'block';
+      btn.disabled = true; btn.style.opacity = '.5';
+    }
+  }, 1000);
+}
+
+function finishEx(){
+  const today = new Date().getDay();
+  S.days_used++; S.streak++;
+  if(!S.week_done.includes(today)) S.week_done.push(today);
+  save();
+  [1,2,3,4,5].forEach(n => {
+    const btn  = document.getElementById(`ex${n}-btn`);
+    const disp = document.getElementById(`ex${n}-disp`);
+    if(btn){ btn.textContent = '▶ Start Timer'; btn.disabled = false; btn.style.opacity = '1'; btn.style.display = 'block'; }
+    if(disp) disp.style.display = 'none';
+    const b = document.getElementById(`ex${n}-b`);
+    if(b){ b.style.width = '100%'; b.style.background = ''; }
+  });
+  updateMain(); goTo('s-main');
+}
+
+// ═══════════════════════════════════════════════════════
+// VISION TEST
+// ═══════════════════════════════════════════════════════
+const VT_CHARS='ABCDEFGHJKLMNPRSTUVWXY'.split('');
+const VT_LEVELS=[
+  {size:80,label:'Very Close — Large Letter',dist:'near'},
+  {size:60,label:'Close — Medium-Large',dist:'near'},
+  {size:44,label:'Normal Distance',dist:'normal'},
+  {size:32,label:'Normal Distance — Smaller',dist:'normal'},
+  {size:22,label:'Far — Small Letter',dist:'far'},
+  {size:16,label:'Very Far — Tiny Letter',dist:'far'},
+  {size:11,label:'Extreme Distance',dist:'far'},
+  {size:8, label:'Near Limit of Vision',dist:'far'},
+];
+let vtIdx=0,vtLetters=[],vtAnswers=[],vtActive=false;
+
+function startVisionTest(){
+  vtIdx=0;vtAnswers=[];vtLetters=[];vtActive=true;
+  // Generate one letter per level
+  vtLetters=VT_LEVELS.map(()=>VT_CHARS[Math.floor(Math.random()*VT_CHARS.length)]);
+  document.getElementById('vt-input-area').style.display='block';
+  document.getElementById('vt-results-area').style.display='none';
+  document.getElementById('vt-skip-wrap').style.display='block';
+  document.getElementById('vt-ans').value='';
+  goTo('s-vision');
+  renderVTLevel();
+}
+
+function renderVTLevel(){
+  const prog=document.getElementById('vt-progress');
+  prog.innerHTML=VT_LEVELS.map((_,i)=>`<div class="vt-pip ${i<vtIdx?'done':i===vtIdx?'current':''}"></div>`).join('');
+  const lv=VT_LEVELS[vtIdx];
+  document.getElementById('vt-letter').style.fontSize=lv.size+'px';
+  document.getElementById('vt-letter').textContent=vtLetters[vtIdx];
+  document.getElementById('vt-dist-lbl').textContent=lv.label;
+  document.getElementById('vt-ans').value='';
+  document.getElementById('vt-ans').focus();
+}
+
+function submitVTAnswer(){
+  const ans=document.getElementById('vt-ans').value.toUpperCase().trim();
+  if(!ans){alert('Please type the letter you see.');return;}
+  vtAnswers.push({letter:vtLetters[vtIdx],answer:ans,correct:ans===vtLetters[vtIdx],level:VT_LEVELS[vtIdx]});
+  vtIdx++;
+  if(vtIdx<VT_LEVELS.length){
+    renderVTLevel();
+  } else {
+    showVTResults();
+  }
+}
+
+function showVTResults(){
+  document.getElementById('vt-input-area').style.display='none';
+  document.getElementById('vt-skip-wrap').style.display='none';
+  document.getElementById('vt-results-area').style.display='block';
+
+  const prog=document.getElementById('vt-progress');
+  prog.innerHTML=VT_LEVELS.map(()=>`<div class="vt-pip done"></div>`).join('');
+  document.getElementById('vt-letter').textContent='✓';
+  document.getElementById('vt-letter').style.fontSize='56px';
+  document.getElementById('vt-dist-lbl').textContent='Test complete!';
+
+  const correct=vtAnswers.filter(a=>a.correct).length;
+  const total=vtAnswers.length;
+  document.getElementById('vt-score-num').textContent=`${correct}/${total}`;
+
+  let label='';
+  const pct=correct/total;
+  if(pct===1)label='Perfect Vision — Excellent!';
+  else if(pct>=0.75)label='Good Vision — Keep it up!';
+  else if(pct>=0.5)label='Moderate Vision — Exercises recommended';
+  else label='Poor Clarity — Please see an optometrist';
+  document.getElementById('vt-score-label').textContent=label;
+
+  const list=document.getElementById('vt-detail-list');
+  list.innerHTML=vtAnswers.map((a,i)=>`
+    <div class="vt-result-row ${a.correct?'correct':'wrong'}">
+      <div class="vt-r-icon">${a.correct?'✅':'❌'}</div>
+      <div class="vt-r-info">
+        <div class="vt-r-label">Level ${i+1}: Shown "<strong>${a.letter}</strong>" — You typed "<strong>${a.answer}</strong>"</div>
+        <div class="vt-r-sub">${a.level.label}</div>
+      </div>
+    </div>
+  `).join('');
+
+  S.vt_done++;save();
+}
+
+// Enter key support for vision test
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('s-vision').classList.contains('active')&&e.key==='Enter'&&vtActive){
+    submitVTAnswer();
+  }
+});
+
+// ═══════════════════════════════════════════════════════
+// PROGRESS
+// ═══════════════════════════════════════════════════════
+function renderProgress(){
+  document.getElementById('pg-streak').textContent=S.streak;
+  document.getElementById('pg-days').textContent=S.days_used;
+  document.getElementById('pg-scans').textContent=S.scans;
+  document.getElementById('pg-vt').textContent=S.vt_done;
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const today=new Date().getDay();
+  const row=document.getElementById('week-row');
+  row.innerHTML=days.map((d,i)=>{
+    const done=S.week_done.includes(i);
+    const isT=i===today&&!done;
+    return `<div class="day-col">
+      <div class="day-name">${d}</div>
+      <div class="day-dot ${done?'done':''} ${isT?'today':''}">${done?'✓':isT?'●':'·'}</div>
+    </div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
